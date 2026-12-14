@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberlake — a dusk fishing game</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:#14102b;color:#f5ead9;overflow:hidden;
+    display:flex;align-items:stretch;justify-content:center;
+  }
+  #wrap{display:flex;width:1280px;height:720px;max-width:100vw;max-height:100vh;
+    box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #stage{position:relative;width:960px;height:720px;flex:none;background:#1b1440}
+  canvas{display:block;width:960px;height:720px}
+  #hint{
+    position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+    background:rgba(20,14,46,.72);border:1px solid rgba(255,214,150,.35);
+    padding:9px 20px;border-radius:999px;font-size:16px;letter-spacing:.02em;
+    color:#ffe9c4;white-space:nowrap;backdrop-filter:blur(3px);pointer-events:none;
+  }
+  #hint b{color:#ffd166}
+  #banner{
+    position:absolute;left:50%;top:28px;transform:translate(-50%,-8px);
+    font-size:44px;font-weight:800;letter-spacing:.04em;color:#fff3d6;
+    text-shadow:0 3px 0 rgba(120,50,20,.55),0 8px 28px rgba(0,0,0,.45);
+    opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;
+  }
+  #banner small{display:block;font-size:18px;font-weight:600;color:#ffd9a0;letter-spacing:.14em}
+  #banner.show{opacity:1;transform:translate(-50%,0)}
+  /* ---------- sidebar ---------- */
+  #side{width:320px;flex:none;height:720px;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,#241a4d 0%,#1a123d 55%,#150e33 100%);
+    border-left:1px solid rgba(255,214,150,.22);padding:18px 18px 14px}
+  #side h1{font-size:27px;font-weight:800;letter-spacing:.03em;line-height:1.05;
+    background:linear-gradient(90deg,#ffd166,#ff9e6d,#ff7b9c);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  #side .sub{font-size:12.5px;color:#c9b8e8;letter-spacing:.18em;text-transform:uppercase;margin:3px 0 10px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+  .stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,214,150,.18);
+    border-radius:12px;padding:8px 6px;text-align:center}
+  .stat .n{font-size:21px;font-weight:800;color:#ffe9c4}
+  .stat .l{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#b7a6dd;margin-top:1px}
+  .tabs{display:flex;gap:8px;margin-bottom:8px}
+  .tab{flex:1;padding:7px 0;text-align:center;border-radius:10px;cursor:pointer;
+    font-size:14px;font-weight:700;letter-spacing:.06em;color:#c9b8e8;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  .tab.on{background:linear-gradient(180deg,#ffb35c,#ff8c5a);color:#3a1c07;border-color:transparent}
+  #panel{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+  #logList{flex:1;overflow-y:auto;padding-right:2px}
+  #logList::-webkit-scrollbar{width:6px}
+  #logList::-webkit-scrollbar-thumb{background:rgba(255,214,150,.3);border-radius:3px}
+  .catch{display:flex;align-items:center;gap:10px;padding:7px 10px;margin-bottom:7px;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-radius:12px}
+  .catch .dot{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .catch .nm{font-size:14px;white-space:nowrap;font-weight:700;color:#fff3d6;line-height:1.15}
+  .catch .mt{font-size:11px;color:#b7a6dd;white-space:nowrap}
+  .catch .val{margin-left:auto;flex:none;font-weight:800;color:#ffd166;font-size:15px;white-space:nowrap}
+  .rar{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;border-radius:6px;margin-left:5px;vertical-align:1px}
+  .r-common{background:#3d5a4c;color:#bfe8cf}.r-uncommon{background:#2c4a7c;color:#bcd8ff}
+  .r-rare{background:#5b2d82;color:#e3c8ff}.r-legendary{background:#8a5a12;color:#ffe3a3}
+  #emptyLog{color:#9d8cc9;font-size:14px;line-height:1.55;padding:14px 6px;text-align:center}
+  .shopItem{display:flex;gap:10px;align-items:center;padding:7px 12px;margin-bottom:6px;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,214,150,.16);border-radius:14px}
+  .shopItem .ic{font-size:26px;width:40px;text-align:center;flex:none}
+  .shopItem .nm{font-size:15px;font-weight:800;color:#fff3d6}
+  .shopItem .ds{font-size:12px;color:#b7a6dd;line-height:1.35}
+  .pips{letter-spacing:2px;color:#ffd166;font-size:11px}
+  .buy{margin-left:auto;flex:none;border:none;cursor:pointer;border-radius:10px;padding:9px 12px;
+    font-weight:800;font-size:14px;background:linear-gradient(180deg,#ffd166,#ffb35c);color:#3a1c07}
+  .buy:disabled{background:rgba(255,255,255,.12);color:#8d7db8;cursor:default}
+  #dayWorth{margin-top:10px;padding:11px 14px;border-radius:14px;text-align:center;
+    background:linear-gradient(90deg,rgba(255,158,109,.18),rgba(255,123,156,.18));
+    border:1px solid rgba(255,177,92,.35);font-size:14px;color:#ffe0b8}
+  #dayWorth b{font-size:19px;color:#ffd166}
+  #keys{margin-top:10px;font-size:11.5px;color:#9d8cc9;line-height:1.6;text-align:center}
+  #keys b{color:#e8d9ff;background:rgba(255,255,255,.1);padding:0 5px;border-radius:4px}
+  .guide{margin-top:2px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:8px 12px}
+  .guide h3{font-size:11.5px;letter-spacing:.16em;color:#c9b8e8;text-transform:uppercase;margin-bottom:5px}
+  .guide .grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+  .guide .row{font-size:11.5px;padding:1.5px 0;color:#e8d9ff;white-space:nowrap;overflow:hidden}
+  .guide .row span:last-child{font-weight:800;font-size:10.5px;letter-spacing:.08em}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="cv" width="960" height="720"></canvas>
+    <div id="banner"></div>
+    <div id="hint"></div>
+  </div>
+  <aside id="side">
+    <h1>EMBERLAKE</h1>
+    <div class="sub">dusk fishing · one quiet lake</div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stCoins">0</div><div class="l">🪙 coins</div></div>
+      <div class="stat"><div class="n" id="stCount">0</div><div class="l">🐟 caught</div></div>
+      <div class="stat"><div class="n" id="stBest">—</div><div class="l">⚖ best kg</div></div>
+    </div>
+    <div class="tabs">
+      <div class="tab on" id="tabLog">📖 Catch Log</div>
+      <div class="tab" id="tabShop">🛒 Tackle Shop</div>
+    </div>
+    <div id="panel">
+      <div id="logList"></div>
+      <div id="shopList" class="hidden"></div>
+    </div>
+    <div id="dayWorth">Today's haul is worth <b id="worthVal">0 🪙</b></div>
+    <div id="keys"><b>SPACE</b> hold &amp; release to cast · tap to hook ·<br>hold / release to reel · <b>←→</b> aim · <b>B</b> shop · <b>M</b> mute</div>
+  </aside>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
