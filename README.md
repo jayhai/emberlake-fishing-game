@@ -1,5 +1,11 @@
 # Emberlake 🎣
 
+[![make.fun bounty](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
+![rank](https://make.fun/badge/best-fishing-game-20261213-1200/jayhai/emberlake-fishing-game/rank.svg)
+![reward](https://make.fun/badge/best-fishing-game-20261213-1200/jayhai/emberlake-fishing-game/reward.svg)
+
+Entry for the make.fun bounty [Make the best fishing game](https://make.fun/bounty/best-fishing-game-20261213-1200).
+
 A complete, original fishing game that plays offline in a desktop browser
 from its own static files. Cast into a dusk lake, wait through the nibbles,
 hook on the flash, then work the tension minigame — hold to reel, let go
